@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { link, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises'
+import { link, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { inspect } from '../scripts/browser.mjs'
@@ -11,8 +11,9 @@ import { checkLocalPaths, openWindowsAsset, validName } from '../scripts/windows
 async function fixture(t) {
   const dir = await mkdtemp(join(tmpdir(), 'siteport-test-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
-  const root = join(dir, 'site')
-  await mkdir(root)
+  const site = join(dir, 'site')
+  await mkdir(site)
+  const root = await realpath(site)
   return { dir, root }
 }
 
